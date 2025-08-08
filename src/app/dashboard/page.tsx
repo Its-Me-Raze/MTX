@@ -1,7 +1,7 @@
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { User } from "lucide-react";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { User, Settings } from "lucide-react";
 import Link from "next/link";
 
 export default function DashboardPage() {
@@ -16,14 +16,20 @@ export default function DashboardPage() {
         </CardHeader>
         <CardContent className="text-center">
           <CardTitle className="font-headline text-2xl mb-2">Welcome to your Dashboard</CardTitle>
-          <CardDescription>You have successfully logged in. This is your protected dashboard area.</CardDescription>
+          <CardDescription>This is your protected dashboard. Manage your account and settings here.</CardDescription>
         </CardContent>
-        <CardFooter>
-          <Link href="/" className="w-full">
-            <Button variant="outline" className="w-full">
-                Log Out
-            </Button>
-          </Link>
+        <CardFooter className="flex flex-col gap-2">
+            <Link href="/dashboard/profile" className="w-full">
+                <Button className="w-full">
+                    <Settings className="mr-2 h-4 w-4" />
+                    Edit Profile
+                </Button>
+            </Link>
+            <Link href="/" className="w-full">
+                <Button variant="outline" className="w-full">
+                    Go to Homepage
+                </Button>
+            </Link>
         </CardFooter>
       </Card>
     </div>
