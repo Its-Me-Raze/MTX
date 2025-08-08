@@ -1,8 +1,8 @@
 
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState, useEffect } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -28,6 +28,8 @@ export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const redirectUrl = searchParams.get('redirect');
 
   const form = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
@@ -40,26 +42,27 @@ export default function LoginPage() {
       const userCredential = await signInWithEmailAndPassword(auth, data.email, data.password);
       const user = userCredential.user;
       
+      const storedUsers = localStorage.getItem("matrix_users");
+      let userList = storedUsers ? JSON.parse(storedUsers) : [];
+      
+      let existingUser = userList.find((u: any) => u.uid === user.uid);
+      
       const userData = {
         uid: user.uid,
         email: user.email,
         displayName: user.displayName,
         photoURL: user.photoURL,
+        isDeveloper: existingUser?.isDeveloper || false,
       };
 
       // Set as active user
       localStorage.setItem('user', JSON.stringify(userData));
-
-      // Add to user list for account switcher
-      const storedUsers = localStorage.getItem("matrix_users");
-      let userList = storedUsers ? JSON.parse(storedUsers) : [];
       
-      // Avoid duplicates
-      if (!userList.some((u: any) => u.uid === user.uid)) {
-        userList.push(userData);
-      } else {
-        // Update existing user data if they re-login
+      // Update existing user data if they re-login, otherwise add them
+      if (existingUser) {
         userList = userList.map((u: any) => u.uid === user.uid ? userData : u);
+      } else {
+        userList.push(userData);
       }
       localStorage.setItem('matrix_users', JSON.stringify(userList));
 
@@ -67,7 +70,13 @@ export default function LoginPage() {
         title: "Login Successful",
         description: `Welcome back, ${user.displayName || 'User'}!`,
       });
-      router.push("/dashboard");
+
+      if (redirectUrl) {
+        router.push(redirectUrl);
+      } else {
+        router.push("/dashboard");
+      }
+      
     } catch (error: any) {
       console.error("Login error", error);
       toast({
@@ -145,7 +154,7 @@ export default function LoginPage() {
                 </Button>
                 <p className="text-sm text-muted-foreground">
                   Don't have an account?{" "}
-                  <Link href="/register" className="text-primary hover:underline">
+                  <Link href={`/register${redirectUrl ? `?redirect=${redirectUrl}`: ''}`} className="text-primary hover:underline">
                     Create one
                   </Link>
                 </p>

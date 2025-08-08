@@ -2,7 +2,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -34,6 +34,8 @@ export default function RegisterPage() {
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const { toast } = useToast();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const redirectUrl = searchParams.get('redirect');
 
   const form = useForm<z.infer<typeof registerSchema>>({
     resolver: zodResolver(registerSchema),
@@ -84,6 +86,7 @@ export default function RegisterPage() {
         email: user.email,
         displayName: user.displayName,
         photoURL: user.photoURL,
+        isDeveloper: false, // New users are not developers by default
       };
       
       // Set as active user
@@ -97,13 +100,16 @@ export default function RegisterPage() {
       }
       localStorage.setItem('matrix_users', JSON.stringify(userList));
 
-
       toast({
         title: "Account Created!",
         description: "Welcome to MATRIX.",
       });
 
-      router.push("/dashboard");
+      if (redirectUrl) {
+          router.push(redirectUrl);
+      } else {
+          router.push("/dashboard");
+      }
 
     } catch (error: any) {
       console.error("Registration error", error);
@@ -225,7 +231,7 @@ export default function RegisterPage() {
                 </Button>
                 <p className="text-sm text-muted-foreground">
                   Already have an account?{" "}
-                  <Link href="/login" className="text-primary hover:underline">
+                   <Link href={`/login${redirectUrl ? `?redirect=${redirectUrl}`: ''}`} className="text-primary hover:underline">
                     Log In
                   </Link>
                 </p>

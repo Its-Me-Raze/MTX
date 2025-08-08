@@ -1,6 +1,7 @@
+
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { ArrowRight, Cpu, Server, ShieldCheck } from "lucide-react";
+import { ArrowRight, Cpu, Server, ShieldCheck, Code } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { AccountDialog } from "@/components/account-dialog";
@@ -34,7 +35,11 @@ export default function Home() {
                 Get Started <ArrowRight />
               </Button>
             </Link>
-            <Button size="lg" variant="outline">Learn More</Button>
+            <Link href="/developer">
+              <Button size="lg" variant="outline">
+                Matrix for Developers
+              </Button>
+            </Link>
           </div>
           <div className="mt-16 w-full max-w-5xl">
             <div className="relative rounded-xl border bg-card shadow-2xl shadow-primary/10">
