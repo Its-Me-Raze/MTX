@@ -34,14 +34,6 @@ type AppData = {
 const IMGBB_API_KEY = "cebcb7546aca25ed5c92ab3ff6491b1c";
 
 export default function DeveloperDashboardPage() {
-    return (
-        <SidebarProvider>
-            <DashboardContent />
-        </SidebarProvider>
-    )
-}
-
-function DashboardContent() {
   const [user, setUser] = useState<UserData | null>(null);
   const [apps, setApps] = useState<AppData[]>([]);
   const [activeView, setActiveView] = useState('home'); // 'home', 'api', 'settings'
@@ -113,7 +105,11 @@ function DashboardContent() {
 
   const handleViewChange = (view: string) => {
       if (!selectedApp && (view === 'api' || view === 'app-details')) {
+          setActiveView('home');
           return;
+      }
+       if (view === 'home') {
+          setSelectedApp(null);
       }
       setActiveView(view);
   }
@@ -129,6 +125,7 @@ function DashboardContent() {
   }
 
   return (
+    <SidebarProvider>
     <div className="flex min-h-screen w-full bg-background font-body">
       <div className="absolute inset-0 -z-10 h-full w-full bg-background bg-[radial-gradient(hsl(var(--muted))_0.5px,transparent_0.5px)] [background-size:32px_32px]"></div>
       
@@ -148,10 +145,9 @@ function DashboardContent() {
         </SidebarContent>
       </Sidebar>
 
-      <div className="flex flex-col w-full md:pl-24 p-4 md:p-8">
+      <div className="flex flex-col w-full pl-20 p-4 md:p-8">
         <header className="flex items-center justify-between w-full mb-8">
             <div className="flex items-center gap-2">
-                 <SidebarTrigger className="md:hidden" />
                 <h1 className="text-2xl font-bold font-headline text-primary">MTX / DEV</h1>
             </div>
             <ThemeToggle />
@@ -190,6 +186,7 @@ function DashboardContent() {
             </DialogContent>
         </Dialog>
     </div>
+    </SidebarProvider>
   );
 }
 
