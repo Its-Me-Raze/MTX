@@ -33,6 +33,8 @@ export function AccountDialog() {
       const storedUser = localStorage.getItem("user");
       if (storedUser) {
         setUser(JSON.parse(storedUser));
+      } else {
+        setUser(null);
       }
     } catch (error) {
         console.error("Failed to parse user from localStorage", error);
@@ -68,7 +70,7 @@ export function AccountDialog() {
             <AvatarFallback>{getInitials(user.displayName)}</AvatarFallback>
           </Avatar>
         ) : (
-          <Button variant="ghost">Log In</Button>
+          <Button variant="ghost" className="hover:bg-transparent">Log In</Button>
         )}
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
@@ -88,23 +90,23 @@ export function AccountDialog() {
                 <p className="font-semibold">{user.displayName}</p>
                 <p className="text-sm text-muted-foreground">{user.email}</p>
               </div>
-              <Button onClick={() => { router.push('/dashboard'); setOpen(false); }} className="w-full">
+              <Button onClick={() => { router.push('/dashboard'); setOpen(false); }} className="w-full hover:bg-primary">
                 Go to Dashboard
               </Button>
               <Separator />
-              <Button onClick={handleLogout} variant="ghost" className="w-full">
+              <Button onClick={handleLogout} variant="ghost" className="w-full hover:bg-transparent">
                 <LogOut className="mr-2 h-4 w-4" /> Sign out
               </Button>
             </div>
           ) : (
             <div className="flex flex-col gap-3">
               <Link href="/login" passHref>
-                <Button onClick={() => setOpen(false)} className="w-full">
+                <Button onClick={() => setOpen(false)} className="w-full hover:bg-primary">
                   <LogInIcon className="mr-2 h-4 w-4" /> Sign in to an existing account
                 </Button>
               </Link>
               <Link href="/register" passHref>
-                <Button onClick={() => setOpen(false)} variant="outline" className="w-full">
+                <Button onClick={() => setOpen(false)} variant="outline" className="w-full hover:bg-accent">
                   <UserPlus className="mr-2 h-4 w-4" /> Create a new account
                 </Button>
               </Link>
