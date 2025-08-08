@@ -11,9 +11,10 @@ const firebaseConfig = {
   apiKey: "AIzaSyCd8R1dVNkk_RJi8EICUAcfmypc7-qLwU8",
   authDomain: "elite-mindset-academy-4a0a4.firebaseapp.com",
   projectId: "elite-mindset-academy-4a0a4",
-  storageBucket: "elite-mindset-academy-4a0a4.firebasestorage.app",
+  storageBucket: "elite-mindset-academy-4a0a4.appspot.com",
   messagingSenderId: "135827443607",
-  appId: "1:135827443607:web:cafc8604a7a1defee13ed2",
+  appId: "1:135827443607:web:39d37e26259ebb56e13ed2",
+  measurementId: "G-0B3N0ZHE8S"
 };
 
 // Initialize Firebase
