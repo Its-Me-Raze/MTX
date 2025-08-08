@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -41,6 +42,7 @@ export function AuthForm() {
   const [userEmail, setUserEmail] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
+  const router = useRouter();
 
   const emailForm = useForm<z.infer<typeof emailSchema>>({
     resolver: zodResolver(emailSchema),
@@ -92,6 +94,10 @@ export function AuthForm() {
     setIsLoading(false);
   };
   
+  const handleSuccess = () => {
+    router.push("/dashboard");
+  }
+
   const cardVariants = {
     initial: { opacity: 0, y: 20 },
     in: { opacity: 1, y: 0 },
@@ -193,11 +199,11 @@ export function AuthForm() {
             </CardHeader>
             <CardContent className="text-center">
               <CardTitle className="font-headline text-2xl mb-2">Verification Successful</CardTitle>
-              <CardDescription>You have been successfully authenticated. Welcome to Eclipse!</CardDescription>
+              <CardDescription>You will be redirected to your dashboard.</CardDescription>
             </CardContent>
             <CardFooter>
-                <Button variant="outline" className="w-full" onClick={() => { setStep("email"); otpForm.reset(); emailForm.reset(); }}>
-                    Start Over
+                <Button className="w-full" onClick={handleSuccess}>
+                    Go to Dashboard
                 </Button>
             </CardFooter>
           </motion.div>
