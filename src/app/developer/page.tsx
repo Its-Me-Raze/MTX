@@ -13,13 +13,10 @@ export default function DeveloperPage() {
       <header className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between p-4 md:p-6 bg-background/80 backdrop-blur-sm">
         <Link href="/">
           <h1 className="text-2xl font-bold font-headline text-primary">
-            MATRIX / Developers
+            MTX / DEV
           </h1>
         </Link>
         <div className="flex items-center gap-2">
-           <Link href="/developer/login">
-              <Button>Developer Login</Button>
-            </Link>
           <ThemeToggle />
         </div>
       </header>
@@ -35,7 +32,7 @@ export default function DeveloperPage() {
           <div className="flex flex-col sm:flex-row items-center gap-4">
             <Link href="/developer/login">
               <Button size="lg" className="font-bold">
-                Get Started <ArrowRight />
+                Developer Login <ArrowRight />
               </Button>
             </Link>
             <Button size="lg" variant="outline">Read the Docs</Button>
