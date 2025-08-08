@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -9,12 +10,12 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  DialogFooter
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { LogOut, UserPlus, LogIn as LogInIcon } from "lucide-react";
+import { LogOut, UserPlus, LogIn as LogInIcon, Trash2, CheckCircle } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
-import { auth } from "@/lib/firebase";
 
 type UserData = {
   uid: string;
@@ -24,31 +25,63 @@ type UserData = {
 };
 
 export function AccountDialog() {
-  const [user, setUser] = useState<UserData | null>(null);
+  const [activeUser, setActiveUser] = useState<UserData | null>(null);
+  const [userList, setUserList] = useState<UserData[]>([]);
   const [open, setOpen] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
-    try {
-      const storedUser = localStorage.getItem("user");
-      if (storedUser) {
-        setUser(JSON.parse(storedUser));
-      } else {
-        setUser(null);
-      }
-    } catch (error) {
-        console.error("Failed to parse user from localStorage", error);
+    if (open) {
+      try {
+        const storedUsers = localStorage.getItem("matrix_users");
+        const storedActiveUser = localStorage.getItem("user");
+
+        if (storedUsers) {
+          setUserList(JSON.parse(storedUsers));
+        } else {
+          setUserList([]);
+        }
+
+        if (storedActiveUser) {
+          setActiveUser(JSON.parse(storedActiveUser));
+        } else {
+          setActiveUser(null);
+        }
+
+      } catch (error) {
+        console.error("Failed to parse user data from localStorage", error);
+        localStorage.removeItem("matrix_users");
         localStorage.removeItem("user");
-        setUser(null);
+        setActiveUser(null);
+        setUserList([]);
+      }
     }
   }, [open]);
 
-  const handleLogout = async () => {
-    await auth.signOut();
-    localStorage.removeItem("user");
-    setUser(null);
+  const handleAccountSelect = (user: UserData) => {
+    localStorage.setItem('user', JSON.stringify(user));
+    setActiveUser(user);
     setOpen(false);
-    router.push("/");
+    router.refresh();
+  };
+
+  const handleSignOut = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    localStorage.removeItem("user");
+    setActiveUser(null);
+    router.refresh();
+  };
+  
+  const handleRemoveAccount = (e: React.MouseEvent, userToRemove: UserData) => {
+    e.stopPropagation();
+    const updatedList = userList.filter(u => u.uid !== userToRemove.uid);
+    localStorage.setItem('matrix_users', JSON.stringify(updatedList));
+    setUserList(updatedList);
+
+    if (activeUser?.uid === userToRemove.uid) {
+      localStorage.removeItem('user');
+      setActiveUser(null);
+    }
   };
 
   const getInitials = (name: string | null | undefined) => {
@@ -60,59 +93,90 @@ export function AccountDialog() {
           .toUpperCase()
       : "U";
   };
+  
+  const navigateAndClose = (path: string) => {
+    router.push(path);
+    setOpen(false);
+  }
+
+  const renderUserList = () => (
+    <div className="flex flex-col gap-2">
+      {userList.map((user) => (
+        <div 
+          key={user.uid} 
+          className="flex items-center gap-3 p-2 rounded-lg hover:bg-muted cursor-pointer"
+          onClick={() => handleAccountSelect(user)}
+        >
+          <Avatar className="h-10 w-10">
+            <AvatarImage src={user.photoURL || undefined} alt={user.displayName || "User"} />
+            <AvatarFallback>{getInitials(user.displayName)}</AvatarFallback>
+          </Avatar>
+          <div className="flex-grow">
+            <p className="font-semibold">{user.displayName}</p>
+            <p className="text-sm text-muted-foreground">{user.email}</p>
+            {activeUser?.uid === user.uid && <p className="text-xs text-primary font-medium">Active</p>}
+          </div>
+          {activeUser?.uid === user.uid ? (
+             <CheckCircle className="h-5 w-5 text-primary" />
+          ) : (
+            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={(e) => handleRemoveAccount(e, user)}>
+                <Trash2 className="h-4 w-4 text-muted-foreground hover:text-destructive"/>
+            </Button>
+          )}
+        </div>
+      ))}
+       <Separator className="my-2" />
+       <Button variant="outline" className="w-full" onClick={() => navigateAndClose('/login')}>
+          <LogInIcon className="mr-2 h-4 w-4" />
+          Use another account
+      </Button>
+       <Button variant="outline" className="w-full" onClick={() => navigateAndClose('/register')}>
+          <UserPlus className="mr-2 h-4 w-4" />
+          Create new account
+      </Button>
+    </div>
+  );
+  
+  const renderNoUsers = () => (
+    <div className="flex flex-col gap-3">
+        <p className="text-center text-sm text-muted-foreground">No accounts found. Please log in or register.</p>
+        <Link href="/login" passHref>
+        <Button onClick={() => setOpen(false)} className="w-full">
+            <LogInIcon className="mr-2 h-4 w-4" /> Sign in
+        </Button>
+        </Link>
+        <Link href="/register" passHref>
+        <Button onClick={() => setOpen(false)} variant="outline" className="w-full">
+            <UserPlus className="mr-2 h-4 w-4" /> Create an account
+        </Button>
+        </Link>
+    </div>
+  );
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        {user ? (
-          <Avatar className="cursor-pointer h-9 w-9">
-            <AvatarImage src={user.photoURL || undefined} alt={user.displayName || "User"} />
-            <AvatarFallback>{getInitials(user.displayName)}</AvatarFallback>
-          </Avatar>
-        ) : (
-          <Button variant="ghost" className="hover:bg-transparent">Log In</Button>
-        )}
+        <Avatar className="cursor-pointer h-9 w-9">
+            <AvatarImage src={activeUser?.photoURL || undefined} alt={activeUser?.displayName || "User"} />
+            <AvatarFallback>{getInitials(activeUser?.displayName)}</AvatarFallback>
+        </Avatar>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="text-center font-headline text-2xl">
-            {user ? `Welcome, ${user.displayName || "User"}` : "MATRIX Account"}
+            Choose an account
           </DialogTitle>
         </DialogHeader>
-        <div className="py-4">
-          {user ? (
-            <div className="flex flex-col items-center gap-4">
-                <Avatar className="h-20 w-20">
-                    <AvatarImage src={user.photoURL || undefined} alt={user.displayName || "User"} />
-                    <AvatarFallback className="text-3xl">{getInitials(user.displayName)}</AvatarFallback>
-                </Avatar>
-              <div className="text-center">
-                <p className="font-semibold">{user.displayName}</p>
-                <p className="text-sm text-muted-foreground">{user.email}</p>
-              </div>
-              <Button onClick={() => { router.push('/dashboard'); setOpen(false); }} className="w-full hover:bg-primary">
-                Go to Dashboard
-              </Button>
-              <Separator />
-              <Button onClick={handleLogout} variant="ghost" className="w-full hover:bg-transparent">
-                <LogOut className="mr-2 h-4 w-4" /> Sign out
-              </Button>
-            </div>
-          ) : (
-            <div className="flex flex-col gap-3">
-              <Link href="/login" passHref>
-                <Button onClick={() => setOpen(false)} className="w-full hover:bg-primary">
-                  <LogInIcon className="mr-2 h-4 w-4" /> Sign in to an existing account
-                </Button>
-              </Link>
-              <Link href="/register" passHref>
-                <Button onClick={() => setOpen(false)} variant="outline" className="w-full hover:bg-accent">
-                  <UserPlus className="mr-2 h-4 w-4" /> Create a new account
-                </Button>
-              </Link>
-            </div>
-          )}
+        <div className="py-2">
+            {userList.length > 0 ? renderUserList() : renderNoUsers()}
         </div>
+        {activeUser && (
+             <DialogFooter className="border-t pt-4">
+                 <Button onClick={handleSignOut} variant="ghost" className="w-full text-muted-foreground hover:bg-transparent">
+                     <LogOut className="mr-2 h-4 w-4" /> Sign out from current account
+                 </Button>
+             </DialogFooter>
+        )}
       </DialogContent>
     </Dialog>
   );

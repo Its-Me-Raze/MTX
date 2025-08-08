@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -50,13 +51,11 @@ export default function RegisterPage() {
   const onSubmit = async (data: z.infer<typeof registerSchema>) => {
     setIsLoading(true);
     try {
-      // 1. Create user in Firebase Auth
       const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.password);
       const user = userCredential.user;
 
       let photoURL = "";
       
-      // 2. Upload profile picture to ImgBB if it exists
       if (data.profilePicture) {
         const formData = new FormData();
         formData.append("image", data.profilePicture);
@@ -71,24 +70,33 @@ export default function RegisterPage() {
         if (imgbbResult.success) {
           photoURL = imgbbResult.data.url;
         } else {
-          throw new Error(imgbbResult.error?.message || "Image upload failed.");
+          console.warn("ImgBB upload failed, proceeding without profile picture.", imgbbResult.error?.message);
         }
       }
       
-      // 3. Update user profile in Firebase
       await updateProfile(user, {
         displayName: data.username,
         photoURL: photoURL,
       });
 
-      // 4. Save user data to local storage
       const userData = {
         uid: user.uid,
         email: user.email,
         displayName: user.displayName,
         photoURL: user.photoURL,
       };
+      
+      // Set as active user
       localStorage.setItem('user', JSON.stringify(userData));
+
+      // Add to user list for account switcher
+      const storedUsers = localStorage.getItem("matrix_users");
+      let userList = storedUsers ? JSON.parse(storedUsers) : [];
+      if (!userList.some((u: any) => u.uid === user.uid)) {
+        userList.push(userData);
+      }
+      localStorage.setItem('matrix_users', JSON.stringify(userList));
+
 
       toast({
         title: "Account Created!",

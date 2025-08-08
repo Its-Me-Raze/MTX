@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -46,11 +47,25 @@ export default function LoginPage() {
         photoURL: user.photoURL,
       };
 
+      // Set as active user
       localStorage.setItem('user', JSON.stringify(userData));
+
+      // Add to user list for account switcher
+      const storedUsers = localStorage.getItem("matrix_users");
+      let userList = storedUsers ? JSON.parse(storedUsers) : [];
+      
+      // Avoid duplicates
+      if (!userList.some((u: any) => u.uid === user.uid)) {
+        userList.push(userData);
+      } else {
+        // Update existing user data if they re-login
+        userList = userList.map((u: any) => u.uid === user.uid ? userData : u);
+      }
+      localStorage.setItem('matrix_users', JSON.stringify(userList));
 
       toast({
         title: "Login Successful",
-        description: "Welcome back!",
+        description: `Welcome back, ${user.displayName || 'User'}!`,
       });
       router.push("/dashboard");
     } catch (error: any) {
