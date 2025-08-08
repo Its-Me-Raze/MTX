@@ -1,0 +1,218 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+import { Loader2, Mail, KeyRound, User as UserIcon, Camera } from "lucide-react";
+import Link from "next/link";
+import { motion } from "framer-motion";
+
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Form, FormControl, FormField, FormItem, FormMessage, FormLabel } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { useToast } from "@/hooks/use-toast";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { auth, storage } from "@/lib/firebase";
+import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
+import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+
+const registerSchema = z.object({
+  username: z.string().min(3, { message: "Username must be at least 3 characters." }),
+  email: z.string().email({ message: "Please enter a valid email address." }),
+  password: z.string().min(6, { message: "Password must be at least 6 characters." }),
+  profilePicture: z.any().optional(),
+});
+
+export default function RegisterPage() {
+  const [isLoading, setIsLoading] = useState(false);
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+  const { toast } = useToast();
+  const router = useRouter();
+
+  const form = useForm<z.infer<typeof registerSchema>>({
+    resolver: zodResolver(registerSchema),
+    defaultValues: { username: "", email: "", password: "" },
+  });
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      form.setValue("profilePicture", file);
+      setAvatarPreview(URL.createObjectURL(file));
+    }
+  };
+
+  const onSubmit = async (data: z.infer<typeof registerSchema>) => {
+    setIsLoading(true);
+    try {
+      // 1. Create user
+      const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.password);
+      const user = userCredential.user;
+
+      let photoURL = "";
+      // 2. Upload profile picture if it exists
+      if (data.profilePicture) {
+        const storageRef = ref(storage, `profilePictures/${user.uid}`);
+        await uploadBytes(storageRef, data.profilePicture);
+        photoURL = await getDownloadURL(storageRef);
+      }
+      
+      // 3. Update user profile
+      await updateProfile(user, {
+        displayName: data.username,
+        photoURL: photoURL,
+      });
+
+      // 4. Save user data to local storage
+      const userData = {
+        uid: user.uid,
+        email: user.email,
+        displayName: user.displayName,
+        photoURL: user.photoURL,
+      };
+      localStorage.setItem('user', JSON.stringify(userData));
+
+      toast({
+        title: "Account Created!",
+        description: "Welcome to MATRIX.",
+      });
+
+      router.push("/dashboard");
+
+    } catch (error: any) {
+      console.error("Registration error", error);
+      toast({
+        variant: "destructive",
+        title: "Registration Failed",
+        description: error.message || "An unexpected error occurred.",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen w-full font-body">
+      <div className="absolute inset-0 -z-10 h-full w-full bg-background bg-[radial-gradient(hsl(var(--muted))_0.5px,hsl(var(--background))_0.5px)] [background-size:32px_32px]"></div>
+
+      <header className="absolute top-0 left-0 right-0 flex items-center justify-between p-4 md:p-6">
+        <Link href="/">
+          <h1 className="text-2xl font-bold font-headline text-primary">
+            MATRIX
+          </h1>
+        </Link>
+        <ThemeToggle />
+      </header>
+
+      <main className="flex min-h-screen w-full items-center justify-center p-4">
+        <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+        >
+        <Card className="w-full max-w-md shadow-2xl shadow-primary/10">
+          <CardHeader className="text-center">
+            <CardTitle className="font-headline text-2xl">Create an Account</CardTitle>
+            <CardDescription>Join MATRIX to enter the next generation of gaming.</CardDescription>
+          </CardHeader>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)}>
+              <CardContent className="space-y-4">
+                <FormField
+                  control={form.control}
+                  name="profilePicture"
+                  render={() => (
+                    <FormItem className="flex flex-col items-center">
+                      <Avatar className="h-24 w-24 mb-2">
+                        <AvatarImage src={avatarPreview || undefined} alt="Profile Preview" />
+                        <AvatarFallback>
+                            <UserIcon className="h-10 w-10 text-muted-foreground"/>
+                        </AvatarFallback>
+                      </Avatar>
+                      <FormControl>
+                        <Button asChild variant="outline" size="sm">
+                          <label className="cursor-pointer">
+                            <Camera className="mr-2 h-4 w-4" />
+                            Upload Photo
+                            <Input type="file" accept="image/*" className="sr-only" onChange={handleFileChange} />
+                          </label>
+                        </Button>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="username"
+                  render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Username</FormLabel>
+                      <div className="relative">
+                        <UserIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <FormControl>
+                          <Input placeholder="Your gamer tag" className="pl-10" {...field} />
+                        </FormControl>
+                      </div>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                 <FormField
+                  control={form.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                         <FormLabel>Email</FormLabel>
+                      <div className="relative">
+                        <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <FormControl>
+                          <Input placeholder="name@example.com" className="pl-10" {...field} />
+                        </FormControl>
+                      </div>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="password"
+                  render={({ field }) => (
+                    <FormItem>
+                         <FormLabel>Password</FormLabel>
+                      <div className="relative">
+                        <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <FormControl>
+                          <Input type="password" placeholder="••••••••" className="pl-10" {...field} />
+                        </FormControl>
+                      </div>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </CardContent>
+              <CardFooter className="flex flex-col gap-4">
+                <Button type="submit" className="w-full" disabled={isLoading}>
+                  {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  Create Account
+                </Button>
+                <p className="text-sm text-muted-foreground">
+                  Already have an account?{" "}
+                  <Link href="/login" className="text-primary hover:underline">
+                    Log In
+                  </Link>
+                </p>
+              </CardFooter>
+            </form>
+          </Form>
+        </Card>
+        </motion.div>
+      </main>
+    </div>
+  );
+}

@@ -3,6 +3,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { ArrowRight, Gamepad2, Server, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
+import { AccountDialog } from "@/components/account-dialog";
 
 export default function Home() {
   return (
@@ -14,9 +15,7 @@ export default function Home() {
           MATRIX
         </h1>
         <div className="flex items-center gap-2">
-          <Link href="/login">
-            <Button variant="ghost">Log In</Button>
-          </Link>
+          <AccountDialog />
           <ThemeToggle />
         </div>
       </header>
@@ -30,7 +29,7 @@ export default function Home() {
             MATRIX provides unparalleled hosting solutions for gamers and developers. Experience low-latency, high-performance, and scalable infrastructure designed for the next generation of gaming.
           </p>
           <div className="flex flex-col sm:flex-row items-center gap-4">
-            <Link href="/login">
+            <Link href="/register">
               <Button size="lg" className="font-bold">
                 Get Started <ArrowRight />
               </Button>
