@@ -75,12 +75,12 @@ client_id=YOUR_CLIENT_ID
           </code></pre>
           <p>A successful response will return a JSON object containing the access token:</p>
            <pre><code>
-{
+{`{
   "access_token": "a_secure_access_token",
   "token_type": "Bearer",
   "expires_in": 3600,
   "scope": "identify email"
-}
+}`}
           </code></pre>
 
           <h2 className="text-2xl font-headline font-bold mt-8 mb-4">Step 4: Fetch User Data</h2>
@@ -93,12 +93,12 @@ Authorization: Bearer THE_ACCESS_TOKEN`}
           </code></pre>
           <p>The API will return the user's profile data:</p>
           <pre><code>
-{
+{`{
   "uid": "user_id_string",
   "displayName": "Username",
   "email": "user@example.com",
   "photoURL": "https://url.to/user/avatar.png"
-}
+}`}
           </code></pre>
 
           <h2 className="text-2xl font-headline font-bold mt-8 mb-4">Congratulations!</h2>
