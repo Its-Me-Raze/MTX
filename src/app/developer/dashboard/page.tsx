@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
-import { Home, Code, Settings, PlusCircle, ArrowLeft, Copy, Upload, Image as ImageIcon, KeyRound, BookOpen } from "lucide-react";
+import { Home, Code, Settings, PlusCircle, ArrowLeft, Copy, Upload, Image as ImageIcon, KeyRound, BookOpen, Link as LinkIcon, ExternalLink } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useToast } from '@/hooks/use-toast';
 import { ThemeToggle } from '@/components/theme-toggle';
@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from '@/components/ui/label';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FloatingSidebar, SidebarButton } from '@/components/ui/floating-sidebar';
+import Link from "next/link";
 
 
 type UserData = {
@@ -135,10 +136,10 @@ export default function DeveloperDashboardPage() {
           <SidebarButton tooltip="App Settings" isActive={activeView === 'app-details'} onClick={() => handleViewChange('app-details')} disabled={!selectedApp}><Settings /></SidebarButton>
       </FloatingSidebar>
 
-      <div className="flex flex-col w-full pl-24 p-4 md:p-8">
+      <div className="flex flex-col w-full p-4 md:p-8">
         <header className="flex items-center justify-between w-full mb-8">
             <div className="flex items-center gap-2">
-                <h1 className="text-2xl font-bold font-headline text-primary">MTX / DEV</h1>
+                <h1 className="text-2xl font-bold font-headline text-primary pl-20">MTX / DEV</h1>
             </div>
             <ThemeToggle />
         </header>
@@ -181,7 +182,7 @@ export default function DeveloperDashboardPage() {
 
 const HomeView = ({ apps, onAppSelect, setCreateDialogOpen }: { apps: AppData[], onAppSelect: (app: AppData) => void, setCreateDialogOpen: (open: boolean) => void }) => {
     return (
-        <div>
+        <div className="pl-16">
             <div className="flex flex-col md:flex-row items-center justify-between mb-6 gap-4">
                 <h2 className="text-3xl font-bold font-headline">Your Applications</h2>
                  <Button onClick={() => setCreateDialogOpen(true)}>
@@ -262,7 +263,7 @@ const AppSettingsView = ({ app, onAppUpdate, onBack }: { app: AppData, onAppUpda
     }
 
     return (
-         <Card className="max-w-2xl mx-auto">
+         <Card className="max-w-2xl mx-auto ml-16">
             <CardHeader>
                 <div className="flex items-center gap-4">
                     <Button variant="outline" size="icon" onClick={onBack}>
@@ -307,14 +308,29 @@ const AppSettingsView = ({ app, onAppUpdate, onBack }: { app: AppData, onAppUpda
 const ApiView = ({ app, onBack }: { app: AppData, onBack: () => void }) => {
     const { toast } = useToast();
     const [isDocsOpen, setDocsOpen] = useState(false);
-    
+    const [redirectUri, setRedirectUri] = useState('');
+    const [generatedLink, setGeneratedLink] = useState('');
+
     const copyToClipboard = (text: string, field: string) => {
         navigator.clipboard.writeText(text);
         toast({ title: "Copied!", description: `${field} has been copied to your clipboard.`});
     }
 
+    const handleGenerateLink = () => {
+        if (!redirectUri) {
+            toast({ variant: 'destructive', title: 'Redirect URI required', description: 'Please enter a valid redirect URI.' });
+            return;
+        }
+        const authUrl = new URL(`${window.location.origin}/oauth/authorize`);
+        authUrl.searchParams.set('client_id', app.clientId);
+        authUrl.searchParams.set('redirect_uri', redirectUri);
+        authUrl.searchParams.set('response_type', 'code');
+        authUrl.searchParams.set('scope', 'identify email');
+        setGeneratedLink(authUrl.toString());
+    }
+
     return (
-        <div>
+        <div className="pl-16">
             <Card className="max-w-2xl mx-auto">
                 <CardHeader>
                      <div className="flex items-center gap-4">
@@ -341,6 +357,26 @@ const ApiView = ({ app, onBack }: { app: AppData, onBack: () => void }) => {
                             <Input type="password" value={app.clientSecret} readOnly />
                             <Button variant="outline" size="icon" onClick={() => copyToClipboard(app.clientSecret, 'Client Secret')}><Copy/></Button>
                         </div>
+                    </div>
+                    <div className="space-y-4 pt-4 border-t">
+                        <Label className="font-semibold">OAuth2 URL Generator</Label>
+                        <div className="space-y-2">
+                           <Label htmlFor="redirect-uri" className="text-xs text-muted-foreground">Your Redirect URI</Label>
+                            <Input id="redirect-uri" placeholder="https://your-app.com/callback" value={redirectUri} onChange={e => setRedirectUri(e.target.value)} />
+                        </div>
+                        <Button onClick={handleGenerateLink}><LinkIcon /> Generate Auth Link</Button>
+                        {generatedLink && (
+                            <div className="space-y-2">
+                                <Label className="text-xs text-muted-foreground">Generated Link</Label>
+                                <div className="flex items-center gap-2">
+                                    <Input value={generatedLink} readOnly className="text-xs" />
+                                    <Button variant="outline" size="icon" onClick={() => copyToClipboard(generatedLink, 'Generated Link')}><Copy/></Button>
+                                    <Link href={generatedLink} target="_blank">
+                                        <Button variant="secondary" size="icon"><ExternalLink /></Button>
+                                    </Link>
+                                </div>
+                            </div>
+                        )}
                     </div>
                 </CardContent>
                  <CardFooter className="flex-col items-start gap-4 pt-4 border-t">
@@ -405,3 +441,5 @@ const ApiView = ({ app, onBack }: { app: AppData, onBack: () => void }) => {
         </div>
     )
 }
+
+    
