@@ -16,9 +16,8 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { auth, storage } from "@/lib/firebase";
+import { auth } from "@/lib/firebase";
 import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 
 const registerSchema = z.object({
   username: z.string().min(3, { message: "Username must be at least 3 characters." }),
@@ -26,6 +25,8 @@ const registerSchema = z.object({
   password: z.string().min(6, { message: "Password must be at least 6 characters." }),
   profilePicture: z.any().optional(),
 });
+
+const IMGBB_API_KEY = "cebcb7546aca25ed5c92ab3ff6491b1c";
 
 export default function RegisterPage() {
   const [isLoading, setIsLoading] = useState(false);
@@ -49,19 +50,32 @@ export default function RegisterPage() {
   const onSubmit = async (data: z.infer<typeof registerSchema>) => {
     setIsLoading(true);
     try {
-      // 1. Create user
+      // 1. Create user in Firebase Auth
       const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.password);
       const user = userCredential.user;
 
       let photoURL = "";
-      // 2. Upload profile picture if it exists
+      
+      // 2. Upload profile picture to ImgBB if it exists
       if (data.profilePicture) {
-        const storageRef = ref(storage, `profilePictures/${user.uid}`);
-        await uploadBytes(storageRef, data.profilePicture);
-        photoURL = await getDownloadURL(storageRef);
+        const formData = new FormData();
+        formData.append("image", data.profilePicture);
+
+        const response = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, {
+          method: "POST",
+          body: formData,
+        });
+
+        const imgbbResult = await response.json();
+
+        if (imgbbResult.success) {
+          photoURL = imgbbResult.data.url;
+        } else {
+          throw new Error(imgbbResult.error?.message || "Image upload failed.");
+        }
       }
       
-      // 3. Update user profile
+      // 3. Update user profile in Firebase
       await updateProfile(user, {
         displayName: data.username,
         photoURL: photoURL,
