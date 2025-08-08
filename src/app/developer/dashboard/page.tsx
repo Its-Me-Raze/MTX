@@ -1,7 +1,6 @@
-
 "use client";
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
@@ -13,6 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { Input } from "@/components/ui/input";
 import { Label } from '@/components/ui/label';
 import { motion, AnimatePresence } from 'framer-motion';
+import { SidebarProvider, Sidebar, SidebarTrigger, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from '@/components/ui/sidebar';
 
 type UserData = {
   uid: string;
@@ -35,7 +35,7 @@ const IMGBB_API_KEY = "cebcb7546aca25ed5c92ab3ff6491b1c";
 export default function DeveloperDashboardPage() {
   const [user, setUser] = useState<UserData | null>(null);
   const [apps, setApps] = useState<AppData[]>([]);
-  const [activeView, setActiveView] = useState('home'); // 'home', 'api', 'settings', 'app-details'
+  const [activeView, setActiveView] = useState('home'); // 'home', 'api', 'settings'
   const [selectedApp, setSelectedApp] = useState<AppData | null>(null);
   const [isCreateDialogOpen, setCreateDialogOpen] = useState(false);
   const [newAppName, setNewAppName] = useState("");
@@ -102,26 +102,48 @@ export default function DeveloperDashboardPage() {
       setSelectedApp(updatedApp);
   }
 
+  const handleViewChange = (view: string) => {
+      if (!selectedApp && (view === 'api' || view === 'app-details')) {
+          return;
+      }
+      setActiveView(view);
+  }
+
+  const handleBackToHome = () => {
+      setActiveView('home');
+      setSelectedApp(null);
+  }
+
+
   if (!user) {
     return null; // or a loading spinner
   }
 
   return (
+    <SidebarProvider>
     <div className="flex min-h-screen w-full bg-background font-body">
       <div className="absolute inset-0 -z-10 h-full w-full bg-background bg-[radial-gradient(hsl(var(--muted))_0.5px,transparent_0.5px)] [background-size:32px_32px]"></div>
       
-      {/* Floating Vertical Sidebar */}
-      <aside className="fixed left-4 top-1/2 -translate-y-1/2 z-20">
-        <div className="flex flex-col items-center gap-2 p-2 bg-card/80 backdrop-blur-sm rounded-full border shadow-lg">
-            <NavItem icon={Home} label="Home" active={activeView === 'home'} onClick={() => setActiveView('home')} />
-            <NavItem icon={Code} label="API Credentials" active={activeView === 'api'} onClick={() => setActiveView('api')} disabled={!selectedApp} />
-            <NavItem icon={Settings} label="App Settings" active={activeView === 'app-details'} onClick={() => {}} disabled={!selectedApp}/>
-        </div>
-      </aside>
+      <Sidebar variant="floating" collapsible="icon">
+          <SidebarMenu>
+              <SidebarMenuItem>
+                  <SidebarMenuButton tooltip="Home" isActive={activeView === 'home'} onClick={() => handleViewChange('home')}><Home /></SidebarMenuButton>
+              </SidebarMenuItem>
+               <SidebarMenuItem>
+                  <SidebarMenuButton tooltip="API Credentials" isActive={activeView === 'api'} onClick={() => handleViewChange('api')} disabled={!selectedApp}><KeyRound /></SidebarMenuButton>
+              </SidebarMenuItem>
+               <SidebarMenuItem>
+                  <SidebarMenuButton tooltip="App Settings" isActive={activeView === 'app-details'} onClick={() => handleViewChange('app-details')} disabled={!selectedApp}><Settings /></SidebarMenuButton>
+              </SidebarMenuItem>
+          </SidebarMenu>
+      </Sidebar>
 
-      <div className="flex flex-col w-full pl-24 pr-8 py-6">
+      <div className="flex flex-col w-full md:pl-24 p-4 md:p-8">
         <header className="flex items-center justify-between w-full mb-8">
-            <h1 className="text-2xl font-bold font-headline text-primary">MTX / DEV</h1>
+            <div className="flex items-center gap-2">
+                 <SidebarTrigger className="md:hidden" />
+                <h1 className="text-2xl font-bold font-headline text-primary">MTX / DEV</h1>
+            </div>
             <ThemeToggle />
         </header>
 
@@ -135,8 +157,8 @@ export default function DeveloperDashboardPage() {
                     transition={{ duration: 0.2 }}
                 >
                     {activeView === 'home' && <HomeView apps={apps} onAppSelect={handleAppSelect} setCreateDialogOpen={setCreateDialogOpen} />}
-                    {activeView === 'api' && selectedApp && <ApiView app={selectedApp} onBack={() => setActiveView('home')} />}
-                    {activeView === 'app-details' && selectedApp && <AppSettingsView app={selectedApp} onAppUpdate={updateSelectedApp} onBack={() => setActiveView('home')} />}
+                    {activeView === 'api' && selectedApp && <ApiView app={selectedApp} onBack={handleBackToHome} />}
+                    {activeView === 'app-details' && selectedApp && <AppSettingsView app={selectedApp} onAppUpdate={updateSelectedApp} onBack={handleBackToHome} />}
                 </motion.div>
             </AnimatePresence>
         </main>
@@ -153,32 +175,19 @@ export default function DeveloperDashboardPage() {
                 </div>
                 <DialogFooter>
                     <Button variant="outline" onClick={() => setCreateDialogOpen(false)}>Cancel</Button>
-                    <Button onClick={handleCreateApp}>Create App</Button>
+                    <Button onClick={handleCreateApp} disabled={!newAppName.trim()}>Create App</Button>
                 </DialogFooter>
             </DialogContent>
         </Dialog>
     </div>
+    </SidebarProvider>
   );
 }
-
-const NavItem = ({ icon: Icon, label, active, onClick, disabled = false }: { icon: React.ElementType, label: string, active: boolean, onClick: () => void, disabled?: boolean }) => (
-    <Button 
-        variant={active ? "secondary" : "ghost"}
-        size="icon" 
-        className={`rounded-full h-12 w-12 ${disabled ? 'cursor-not-allowed opacity-50' : ''}`}
-        onClick={onClick}
-        disabled={disabled}
-        aria-label={label}
-        >
-        <Icon className="h-6 w-6" />
-    </Button>
-);
-
 
 const HomeView = ({ apps, onAppSelect, setCreateDialogOpen }: { apps: AppData[], onAppSelect: (app: AppData) => void, setCreateDialogOpen: (open: boolean) => void }) => {
     return (
         <div>
-            <div className="flex items-center justify-between mb-6">
+            <div className="flex flex-col md:flex-row items-center justify-between mb-6 gap-4">
                 <h2 className="text-3xl font-bold font-headline">Your Applications</h2>
                  <Button onClick={() => setCreateDialogOpen(true)}>
                     <PlusCircle className="mr-2" />
@@ -196,7 +205,7 @@ const HomeView = ({ apps, onAppSelect, setCreateDialogOpen }: { apps: AppData[],
                                 </Avatar>
                                 <div>
                                     <CardTitle>{app.name}</CardTitle>
-                                    <CardDescription>Client ID: {app.clientId}</CardDescription>
+                                    <CardDescription>Client ID: {app.clientId.substring(0,12)}...</CardDescription>
                                 </div>
                             </CardHeader>
                         </Card>
@@ -287,8 +296,8 @@ const AppSettingsView = ({ app, onAppUpdate, onBack }: { app: AppData, onAppUpda
                     </div>
                 </div>
                  <div className="space-y-2">
-                    <Label htmlFor="appName">Application Name</Label>
-                    <Input id="appName" value={appName} onChange={(e) => setAppName(e.target.value)} />
+                    <Label htmlFor="appNameSettings">Application Name</Label>
+                    <Input id="appNameSettings" value={appName} onChange={(e) => setAppName(e.target.value)} />
                 </div>
             </CardContent>
             <CardFooter>
