@@ -136,10 +136,10 @@ export default function DeveloperDashboardPage() {
           <SidebarButton tooltip="App Settings" isActive={activeView === 'app-details'} onClick={() => handleViewChange('app-details')} disabled={!selectedApp}><Settings /></SidebarButton>
       </FloatingSidebar>
 
-      <div className="flex flex-col w-full p-4 md:p-8">
+      <div className="flex flex-col w-full p-4 md:p-8 pl-20">
         <header className="flex items-center justify-between w-full mb-8">
             <div className="flex items-center gap-2">
-                <h1 className="text-2xl font-bold font-headline text-primary pl-20">MTX / DEV</h1>
+                <h1 className="text-2xl font-bold font-headline text-primary">MTX / DEV</h1>
             </div>
             <ThemeToggle />
         </header>
@@ -182,7 +182,7 @@ export default function DeveloperDashboardPage() {
 
 const HomeView = ({ apps, onAppSelect, setCreateDialogOpen }: { apps: AppData[], onAppSelect: (app: AppData) => void, setCreateDialogOpen: (open: boolean) => void }) => {
     return (
-        <div className="pl-16">
+        <div>
             <div className="flex flex-col md:flex-row items-center justify-between mb-6 gap-4">
                 <h2 className="text-3xl font-bold font-headline">Your Applications</h2>
                  <Button onClick={() => setCreateDialogOpen(true)}>
@@ -263,7 +263,7 @@ const AppSettingsView = ({ app, onAppUpdate, onBack }: { app: AppData, onAppUpda
     }
 
     return (
-         <Card className="max-w-2xl mx-auto ml-16">
+         <Card className="max-w-2xl mx-auto">
             <CardHeader>
                 <div className="flex items-center gap-4">
                     <Button variant="outline" size="icon" onClick={onBack}>
@@ -307,9 +307,9 @@ const AppSettingsView = ({ app, onAppUpdate, onBack }: { app: AppData, onAppUpda
 
 const ApiView = ({ app, onBack }: { app: AppData, onBack: () => void }) => {
     const { toast } = useToast();
-    const [isDocsOpen, setDocsOpen] = useState(false);
     const [redirectUri, setRedirectUri] = useState('');
     const [generatedLink, setGeneratedLink] = useState('');
+    const router = useRouter();
 
     const copyToClipboard = (text: string, field: string) => {
         navigator.clipboard.writeText(text);
@@ -330,7 +330,7 @@ const ApiView = ({ app, onBack }: { app: AppData, onBack: () => void }) => {
     }
 
     return (
-        <div className="pl-16">
+        <div>
             <Card className="max-w-2xl mx-auto">
                 <CardHeader>
                      <div className="flex items-center gap-4">
@@ -384,62 +384,14 @@ const ApiView = ({ app, onBack }: { app: AppData, onBack: () => void }) => {
                     <p className="text-sm text-muted-foreground">
                         Ready to integrate MATRIX Login? Follow our step-by-step guide to get up and running in minutes.
                     </p>
-                    <Button variant="secondary" onClick={() => setDocsOpen(true)}>
-                        <BookOpen className="mr-2" />
-                        How to set up MATRIX Login
-                    </Button>
+                    <Link href="/developer/docs" passHref>
+                        <Button variant="secondary">
+                            <BookOpen className="mr-2" />
+                            Read Documentation
+                        </Button>
+                    </Link>
                 </CardFooter>
             </Card>
-
-             <Dialog open={isDocsOpen} onOpenChange={setDocsOpen}>
-                <DialogContent className="max-w-3xl">
-                    <DialogHeader>
-                        <DialogTitle className="text-2xl font-headline">Setting Up MATRIX Login</DialogTitle>
-                    </DialogHeader>
-                    <div className="prose prose-sm dark:prose-invert max-h-[60vh] overflow-y-auto p-1 pr-4">
-                        <p>Follow these steps to integrate MATRIX's secure authentication into your application. It's designed to be as straightforward as possible, similar to other OAuth providers.</p>
-                        
-                        <h4>1. Redirect to MATRIX Authorization URL</h4>
-                        <p>First, your application needs to redirect the user to the MATRIX authorization endpoint. You'll include your `client_id`, a `redirect_uri` (which must be registered in your app settings), the `response_type`, and the `scope`.</p>
-                        <pre><code>
-                            {`https://matrix.example.com/oauth/authorize?\n` +
-                            `  client_id=${app.clientId}\n` +
-                            `  &redirect_uri=https://YOUR_APP/callback\n` +
-                            `  &response_type=code\n` +
-                            `  &scope=identify+email`}
-                        </code></pre>
-
-                        <h4>2. User Authorizes Application</h4>
-                        <p>The user will be prompted to log into their MATRIX account and authorize your application to access the information defined in the `scope`.</p>
-
-                        <h4>3. Handle the Redirect and Exchange Code for a Token</h4>
-                        <p>After authorization, MATRIX will redirect the user back to your `redirect_uri` with an authorization `code` in the query parameters. Your server must then exchange this code for an access token by making a POST request to the token endpoint.</p>
-                         <pre><code>
-                            {`POST /oauth/token\n` +
-                             `Host: api.matrix.example.com\n` +
-                             `Content-Type: application/x-www-form-urlencoded\n\n` +
-                             `client_id=${app.clientId}\n` +
-                             `&client_secret=${app.clientSecret}\n` +
-                             `&grant_type=authorization_code\n` +
-                             `&code=THE_CODE_FROM_REDIRECT\n` +
-                             `&redirect_uri=https://YOUR_APP/callback`}
-                        </code></pre>
-
-                        <h4>4. Use the Access Token</h4>
-                        <p>The token endpoint will return an `access_token`. You can now use this token to make authenticated requests to the MATRIX API to fetch user information.</p>
-                        <pre><code>
-                            {`GET /users/@me\n`+
-                            `Host: api.matrix.example.com\n`+
-                            `Authorization: Bearer THE_ACCESS_TOKEN`}
-                        </code></pre>
-
-                        <p>And that's it! You've successfully integrated MATRIX Login.</p>
-                    </div>
-                </DialogContent>
-            </Dialog>
-
         </div>
     )
 }
-
-    

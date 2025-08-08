@@ -35,7 +35,9 @@ export default function DeveloperPage() {
                 Developer Login <ArrowRight />
               </Button>
             </Link>
-            <Button size="lg" variant="outline">Read the Docs</Button>
+            <Link href="/developer/docs">
+              <Button size="lg" variant="outline">Read the Docs</Button>
+            </Link>
           </div>
           <div className="mt-16 w-full max-w-5xl">
             <div className="relative rounded-xl border bg-card p-4 shadow-2xl shadow-primary/10">
