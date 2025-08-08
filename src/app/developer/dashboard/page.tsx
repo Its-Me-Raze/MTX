@@ -13,7 +13,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { Input } from "@/components/ui/input";
 import { Label } from '@/components/ui/label';
 import { motion, AnimatePresence } from 'framer-motion';
-import { SidebarProvider, Sidebar, SidebarTrigger, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarContent } from '@/components/ui/sidebar';
+import { FloatingSidebar, SidebarButton } from '@/components/ui/floating-sidebar';
+
 
 type UserData = {
   uid: string;
@@ -125,27 +126,16 @@ export default function DeveloperDashboardPage() {
   }
 
   return (
-    <SidebarProvider>
-    <div className="flex min-h-screen w-full bg-background font-body">
+    <div className="flex min-h-screen w-full bg-background font-body relative">
       <div className="absolute inset-0 -z-10 h-full w-full bg-background bg-[radial-gradient(hsl(var(--muted))_0.5px,transparent_0.5px)] [background-size:32px_32px]"></div>
       
-      <Sidebar variant="floating" collapsible="icon">
-        <SidebarContent>
-          <SidebarMenu>
-              <SidebarMenuItem>
-                  <SidebarMenuButton tooltip="Home" isActive={activeView === 'home'} onClick={() => handleViewChange('home')}><Home /></SidebarMenuButton>
-              </SidebarMenuItem>
-               <SidebarMenuItem>
-                  <SidebarMenuButton tooltip="API Credentials" isActive={activeView === 'api'} onClick={() => handleViewChange('api')} disabled={!selectedApp}><KeyRound /></SidebarMenuButton>
-              </SidebarMenuItem>
-               <SidebarMenuItem>
-                  <SidebarMenuButton tooltip="App Settings" isActive={activeView === 'app-details'} onClick={() => handleViewChange('app-details')} disabled={!selectedApp}><Settings /></SidebarMenuButton>
-              </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarContent>
-      </Sidebar>
+      <FloatingSidebar>
+          <SidebarButton tooltip="Home" isActive={activeView === 'home'} onClick={() => handleViewChange('home')}><Home /></SidebarButton>
+          <SidebarButton tooltip="API Credentials" isActive={activeView === 'api'} onClick={() => handleViewChange('api')} disabled={!selectedApp}><KeyRound /></SidebarButton>
+          <SidebarButton tooltip="App Settings" isActive={activeView === 'app-details'} onClick={() => handleViewChange('app-details')} disabled={!selectedApp}><Settings /></SidebarButton>
+      </FloatingSidebar>
 
-      <div className="flex flex-col w-full pl-20 p-4 md:p-8">
+      <div className="flex flex-col w-full pl-24 p-4 md:p-8">
         <header className="flex items-center justify-between w-full mb-8">
             <div className="flex items-center gap-2">
                 <h1 className="text-2xl font-bold font-headline text-primary">MTX / DEV</h1>
@@ -186,7 +176,6 @@ export default function DeveloperDashboardPage() {
             </DialogContent>
         </Dialog>
     </div>
-    </SidebarProvider>
   );
 }
 
