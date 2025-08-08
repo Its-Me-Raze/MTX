@@ -18,7 +18,7 @@ export default function DeveloperPage() {
         </Link>
         <div className="flex items-center gap-2">
            <Link href="/developer/login">
-              <Button>Login with MATRIX</Button>
+              <Button>Developer Login</Button>
             </Link>
           <ThemeToggle />
         </div>
@@ -35,7 +35,7 @@ export default function DeveloperPage() {
           <div className="flex flex-col sm:flex-row items-center gap-4">
             <Link href="/developer/login">
               <Button size="lg" className="font-bold">
-                Start Building Now <ArrowRight />
+                Get Started <ArrowRight />
               </Button>
             </Link>
             <Button size="lg" variant="outline">Read the Docs</Button>

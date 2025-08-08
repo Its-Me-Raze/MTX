@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { LogOut, UserPlus, LogIn as LogInIcon, Trash2, CheckCircle } from "lucide-react";
+import { LogOut, UserPlus, LogIn as LogInIcon, Trash2, CheckCircle, User } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 
 type UserData = {
@@ -30,6 +30,20 @@ export function AccountDialog() {
   const [open, setOpen] = useState(false);
   const router = useRouter();
 
+  // Effect to load active user on initial component mount
+  useEffect(() => {
+    try {
+      const storedActiveUser = localStorage.getItem("user");
+      if (storedActiveUser) {
+        setActiveUser(JSON.parse(storedActiveUser));
+      }
+    } catch (error) {
+      console.error("Failed to parse user data from localStorage", error);
+      localStorage.removeItem("user");
+    }
+  }, []);
+
+  // Effect to load full user list when dialog opens
   useEffect(() => {
     if (open) {
       try {
@@ -69,6 +83,7 @@ export function AccountDialog() {
     e.stopPropagation();
     localStorage.removeItem("user");
     setActiveUser(null);
+    setOpen(false); // Close dialog on sign out
     router.refresh();
   };
   
@@ -140,31 +155,34 @@ export function AccountDialog() {
   const renderNoUsers = () => (
     <div className="flex flex-col gap-3">
         <p className="text-center text-sm text-muted-foreground">No accounts found. Please log in or register.</p>
-        <Link href="/login" passHref>
-        <Button onClick={() => setOpen(false)} className="w-full">
+        <Button onClick={() => navigateAndClose('/login')} className="w-full">
             <LogInIcon className="mr-2 h-4 w-4" /> Sign in
         </Button>
-        </Link>
-        <Link href="/register" passHref>
-        <Button onClick={() => setOpen(false)} variant="outline" className="w-full">
+        <Button onClick={() => navigateAndClose('/register')} variant="outline" className="w-full">
             <UserPlus className="mr-2 h-4 w-4" /> Create an account
         </Button>
-        </Link>
     </div>
   );
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Avatar className="cursor-pointer h-9 w-9">
-            <AvatarImage src={activeUser?.photoURL || undefined} alt={activeUser?.displayName || "User"} />
-            <AvatarFallback>{getInitials(activeUser?.displayName)}</AvatarFallback>
-        </Avatar>
+        {activeUser ? (
+            <Avatar className="cursor-pointer h-9 w-9">
+                <AvatarImage src={activeUser.photoURL || undefined} alt={activeUser.displayName || "User"} />
+                <AvatarFallback>{getInitials(activeUser.displayName)}</AvatarFallback>
+            </Avatar>
+        ) : (
+            <Button variant="outline">
+                <User className="mr-2 h-4 w-4"/>
+                Sign In
+            </Button>
+        )}
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="text-center font-headline text-2xl">
-            Choose an account
+            {userList.length > 0 ? "Choose an account" : "Get Started"}
           </DialogTitle>
         </DialogHeader>
         <div className="py-2">
