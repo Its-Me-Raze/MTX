@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -12,7 +13,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { Input } from "@/components/ui/input";
 import { Label } from '@/components/ui/label';
 import { motion, AnimatePresence } from 'framer-motion';
-import { SidebarProvider, Sidebar, SidebarTrigger, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from '@/components/ui/sidebar';
+import { SidebarProvider, Sidebar, SidebarTrigger, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarContent } from '@/components/ui/sidebar';
 
 type UserData = {
   uid: string;
@@ -33,6 +34,14 @@ type AppData = {
 const IMGBB_API_KEY = "cebcb7546aca25ed5c92ab3ff6491b1c";
 
 export default function DeveloperDashboardPage() {
+    return (
+        <SidebarProvider>
+            <DashboardContent />
+        </SidebarProvider>
+    )
+}
+
+function DashboardContent() {
   const [user, setUser] = useState<UserData | null>(null);
   const [apps, setApps] = useState<AppData[]>([]);
   const [activeView, setActiveView] = useState('home'); // 'home', 'api', 'settings'
@@ -120,11 +129,11 @@ export default function DeveloperDashboardPage() {
   }
 
   return (
-    <SidebarProvider>
     <div className="flex min-h-screen w-full bg-background font-body">
       <div className="absolute inset-0 -z-10 h-full w-full bg-background bg-[radial-gradient(hsl(var(--muted))_0.5px,transparent_0.5px)] [background-size:32px_32px]"></div>
       
       <Sidebar variant="floating" collapsible="icon">
+        <SidebarContent>
           <SidebarMenu>
               <SidebarMenuItem>
                   <SidebarMenuButton tooltip="Home" isActive={activeView === 'home'} onClick={() => handleViewChange('home')}><Home /></SidebarMenuButton>
@@ -136,6 +145,7 @@ export default function DeveloperDashboardPage() {
                   <SidebarMenuButton tooltip="App Settings" isActive={activeView === 'app-details'} onClick={() => handleViewChange('app-details')} disabled={!selectedApp}><Settings /></SidebarMenuButton>
               </SidebarMenuItem>
           </SidebarMenu>
+        </SidebarContent>
       </Sidebar>
 
       <div className="flex flex-col w-full md:pl-24 p-4 md:p-8">
@@ -180,7 +190,6 @@ export default function DeveloperDashboardPage() {
             </DialogContent>
         </Dialog>
     </div>
-    </SidebarProvider>
   );
 }
 
