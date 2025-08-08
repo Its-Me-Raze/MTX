@@ -3,8 +3,8 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
 
 export const metadata: Metadata = {
-  title: 'Eclipse',
-  description: 'Secure authentication with Eclipse',
+  title: 'MATRIX',
+  description: 'The next generation of gaming infrastructure.',
 };
 
 export default function RootLayout({

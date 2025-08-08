@@ -116,7 +116,7 @@ export function AuthForm() {
         {step === "email" && (
           <motion.div key="email" initial="initial" animate="in" exit="out" variants={cardVariants} transition={transition}>
             <CardHeader className="text-center">
-              <CardTitle className="font-headline text-2xl">Welcome to Eclipse</CardTitle>
+              <CardTitle className="font-headline text-2xl">Welcome to MATRIX</CardTitle>
               <CardDescription>Enter your email to receive a login code.</CardDescription>
             </CardHeader>
             <Form {...emailForm}>
