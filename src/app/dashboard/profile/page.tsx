@@ -199,7 +199,7 @@ export default function ProfilePage() {
                       <div className="relative">
                         <UserIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <FormControl>
-                          <Input placeholder="Your gamer tag" className="pl-10" {...field} />
+                          <Input placeholder="Your username" className="pl-10" {...field} />
                         </FormControl>
                       </div>
                       <FormMessage />

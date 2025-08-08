@@ -131,7 +131,7 @@ export default function RegisterPage() {
         <Card className="w-full max-w-md shadow-2xl shadow-primary/10">
           <CardHeader className="text-center">
             <CardTitle className="font-headline text-2xl">Create an Account</CardTitle>
-            <CardDescription>Join MATRIX to enter the next generation of gaming.</CardDescription>
+            <CardDescription>Join MATRIX to access the next generation of tech infrastructure.</CardDescription>
           </CardHeader>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)}>
@@ -170,7 +170,7 @@ export default function RegisterPage() {
                       <div className="relative">
                         <UserIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <FormControl>
-                          <Input placeholder="Your gamer tag" className="pl-10" {...field} />
+                          <Input placeholder="Your username" className="pl-10" {...field} />
                         </FormControl>
                       </div>
                       <FormMessage />

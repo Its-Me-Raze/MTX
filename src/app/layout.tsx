@@ -4,7 +4,7 @@ import { Toaster } from "@/components/ui/toaster"
 
 export const metadata: Metadata = {
   title: 'MATRIX',
-  description: 'The next generation of gaming infrastructure.',
+  description: 'The next generation of tech infrastructure.',
 };
 
 export default function RootLayout({
