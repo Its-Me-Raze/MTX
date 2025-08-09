@@ -1,11 +1,19 @@
 
+"use client"
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Zap, Layers, Puzzle } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { useEffect, useState } from "react";
 
 export default function DeveloperPage() {
+    const [currentYear, setCurrentYear] = useState(new Date().getFullYear());
+
+    useEffect(() => {
+        setCurrentYear(new Date().getFullYear());
+    }, []);
+
   return (
     <div className="min-h-screen w-full font-body bg-background text-foreground">
       <div className="absolute inset-0 -z-10 h-full w-full bg-background bg-[radial-gradient(hsl(var(--muted))_0.5px,transparent_0.5px)] [background-size:32px_32px]"></div>
@@ -82,7 +90,7 @@ export default function DeveloperPage() {
       
       <footer className="py-8 border-t">
         <div className="container mx-auto px-4 text-center text-muted-foreground">
-          <p>&copy; {new Date().getFullYear()} MATRIX. All rights reserved.</p>
+          <p>&copy; {currentYear} MATRIX. All rights reserved.</p>
         </div>
       </footer>
     </div>

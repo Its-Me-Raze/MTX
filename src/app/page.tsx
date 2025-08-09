@@ -1,12 +1,20 @@
 
+"use client"
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { ArrowRight, Cpu, Server, ShieldCheck, Code } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { AccountDialog } from "@/components/account-dialog";
+import { useEffect, useState } from "react";
 
 export default function Home() {
+    const [currentYear, setCurrentYear] = useState(new Date().getFullYear());
+
+    useEffect(() => {
+        setCurrentYear(new Date().getFullYear());
+    }, []);
+
   return (
     <div className="min-h-screen w-full font-body bg-background text-foreground">
       <div className="absolute inset-0 -z-10 h-full w-full bg-background bg-[radial-gradient(hsl(var(--muted))_0.5px,transparent_0.5px)] [background-size:32px_32px]"></div>
@@ -84,7 +92,7 @@ export default function Home() {
 
       <footer className="py-8 border-t">
         <div className="container mx-auto px-4 text-center text-muted-foreground">
-          <p>&copy; {new Date().getFullYear()} MATRIX. All rights reserved.</p>
+          <p>&copy; {currentYear} MATRIX. All rights reserved.</p>
         </div>
       </footer>
     </div>

@@ -1,9 +1,20 @@
 
+"use client"
+
 import Link from "next/link";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 
 export default function TermsPage() {
+    const [currentYear, setCurrentYear] = useState(new Date().getFullYear());
+    const [lastUpdated, setLastUpdated] = useState(new Date().toLocaleDateString());
+
+    useEffect(() => {
+        setCurrentYear(new Date().getFullYear());
+        setLastUpdated(new Date().toLocaleDateString());
+    }, []);
+
   return (
     <div className="min-h-screen w-full font-body bg-background text-foreground">
       <div className="absolute inset-0 -z-10 h-full w-full bg-background bg-[radial-gradient(hsl(var(--muted))_0.5px,transparent_0.5px)] [background-size:32px_32px]"></div>
@@ -62,14 +73,14 @@ export default function TermsPage() {
           </p>
           
           <p className="mt-8 text-sm text-muted-foreground">
-            Last updated: {new Date().toLocaleDateString()}
+            Last updated: {lastUpdated}
           </p>
         </div>
       </main>
 
        <footer className="py-8 border-t mt-12">
         <div className="container mx-auto px-4 text-center text-muted-foreground">
-          <p>&copy; {new Date().getFullYear()} MATRIX. All rights reserved.</p>
+          <p>&copy; {currentYear} MATRIX. All rights reserved.</p>
         </div>
       </footer>
     </div>
