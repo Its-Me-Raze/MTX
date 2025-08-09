@@ -1,3 +1,4 @@
+
 "use client";
 
 import { initializeApp, getApps, getApp } from "firebase/app";
@@ -17,6 +18,8 @@ const firebaseConfig = {
 };
 
 // Initialize Firebase
+// This file is problematic for server-side rendering during build.
+// Use the `use-firebase` hook instead for client-side components.
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
 const auth = getAuth(app);
 const storage = getStorage(app);

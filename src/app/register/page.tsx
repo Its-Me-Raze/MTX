@@ -17,7 +17,7 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { auth } from "@/lib/firebase";
+import { useFirebase } from "@/hooks/use-firebase";
 import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
 
 const registerSchema = z.object({
@@ -36,6 +36,7 @@ export default function RegisterPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirectUrl = searchParams.get('redirect');
+  const firebase = useFirebase();
 
   const form = useForm<z.infer<typeof registerSchema>>({
     resolver: zodResolver(registerSchema),
@@ -52,8 +53,13 @@ export default function RegisterPage() {
 
   const onSubmit = async (data: z.infer<typeof registerSchema>) => {
     setIsLoading(true);
+    if (!firebase) {
+        toast({ variant: 'destructive', title: "Service not available. Please try again."})
+        setIsLoading(false);
+        return;
+    }
     try {
-      const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.password);
+      const userCredential = await createUserWithEmailAndPassword(firebase.auth, data.email, data.password);
       const user = userCredential.user;
 
       let photoURL = "";
@@ -122,6 +128,14 @@ export default function RegisterPage() {
       setIsLoading(false);
     }
   };
+  
+  if (!firebase) {
+    return (
+        <div className="flex min-h-screen w-full items-center justify-center bg-background">
+            <Loader2 className="h-8 w-8 animate-spin" />
+        </div>
+    );
+  }
 
   return (
     <div className="min-h-screen w-full font-body">

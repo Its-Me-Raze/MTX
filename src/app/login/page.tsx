@@ -16,7 +16,7 @@ import { Form, FormControl, FormField, FormItem, FormMessage } from "@/component
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { auth } from "@/lib/firebase";
+import { useFirebase } from "@/hooks/use-firebase";
 import { signInWithEmailAndPassword } from "firebase/auth";
 
 const loginSchema = z.object({
@@ -30,6 +30,7 @@ export default function LoginPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirectUrl = searchParams.get('redirect');
+  const firebase = useFirebase();
 
   const form = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
@@ -38,8 +39,13 @@ export default function LoginPage() {
 
   const onSubmit = async (data: z.infer<typeof loginSchema>) => {
     setIsLoading(true);
+    if (!firebase) {
+        toast({ variant: 'destructive', title: "Service not available. Please try again."})
+        setIsLoading(false);
+        return;
+    }
     try {
-      const userCredential = await signInWithEmailAndPassword(auth, data.email, data.password);
+      const userCredential = await signInWithEmailAndPassword(firebase.auth, data.email, data.password);
       const user = userCredential.user;
       
       const storedUsers = localStorage.getItem("matrix_users");
@@ -88,6 +94,14 @@ export default function LoginPage() {
       setIsLoading(false);
     }
   };
+  
+  if (!firebase) {
+    return (
+        <div className="flex min-h-screen w-full items-center justify-center bg-background">
+            <Loader2 className="h-8 w-8 animate-spin" />
+        </div>
+    );
+  }
 
   return (
     <div className="min-h-screen w-full font-body">

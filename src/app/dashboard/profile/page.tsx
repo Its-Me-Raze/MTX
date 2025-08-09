@@ -16,7 +16,7 @@ import { Form, FormControl, FormField, FormItem, FormMessage, FormLabel } from "
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { auth } from "@/lib/firebase";
+import { useFirebase } from "@/hooks/use-firebase";
 import { updateProfile } from "firebase/auth";
 
 type UserData = {
@@ -39,6 +39,8 @@ export default function ProfilePage() {
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const { toast } = useToast();
   const router = useRouter();
+  const firebase = useFirebase();
+
 
   const form = useForm<z.infer<typeof profileSchema>>({
     resolver: zodResolver(profileSchema),
@@ -73,7 +75,7 @@ export default function ProfilePage() {
 
   const onSubmit = async (data: z.infer<typeof profileSchema>) => {
     setIsLoading(true);
-    if (!auth.currentUser) {
+    if (!firebase || !firebase.auth.currentUser) {
         toast({ variant: 'destructive', title: 'Not authenticated!'});
         setIsLoading(false);
         return;
@@ -99,7 +101,7 @@ export default function ProfilePage() {
         }
       }
       
-      await updateProfile(auth.currentUser, {
+      await updateProfile(firebase.auth.currentUser, {
         displayName: data.username,
         photoURL: photoURL,
       });
@@ -138,6 +140,14 @@ export default function ProfilePage() {
           .toUpperCase()
       : "?";
   };
+  
+  if (!firebase) {
+    return (
+        <div className="flex min-h-screen w-full items-center justify-center bg-background">
+            <Loader2 className="h-8 w-8 animate-spin" />
+        </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen w-full items-center justify-center bg-background font-body p-4">
