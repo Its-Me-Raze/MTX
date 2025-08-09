@@ -31,7 +31,7 @@ const profileSchema = z.object({
   profilePicture: z.any().optional(),
 });
 
-const IMGBB_API_KEY = "cebcb7546aca25ed5c92ab3ff6491b1c";
+const IMGBB_API_KEY = process.env.NEXT_PUBLIC_IMGBB_API_KEY;
 
 export default function ProfilePage() {
   const [isLoading, setIsLoading] = useState(false);
@@ -82,7 +82,7 @@ export default function ProfilePage() {
     try {
       let photoURL = user?.photoURL || "";
       
-      if (data.profilePicture && data.profilePicture instanceof File) {
+      if (data.profilePicture && data.profilePicture instanceof File && IMGBB_API_KEY) {
         const formData = new FormData();
         formData.append("image", data.profilePicture);
 

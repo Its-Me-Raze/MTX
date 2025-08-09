@@ -27,7 +27,7 @@ const registerSchema = z.object({
   profilePicture: z.any().optional(),
 });
 
-const IMGBB_API_KEY = "cebcb7546aca25ed5c92ab3ff6491b1c";
+const IMGBB_API_KEY = process.env.NEXT_PUBLIC_IMGBB_API_KEY;
 
 export default function RegisterPage() {
   const [isLoading, setIsLoading] = useState(false);
@@ -58,7 +58,7 @@ export default function RegisterPage() {
 
       let photoURL = "";
       
-      if (data.profilePicture) {
+      if (data.profilePicture && IMGBB_API_KEY) {
         const formData = new FormData();
         formData.append("image", data.profilePicture);
 

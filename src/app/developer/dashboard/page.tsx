@@ -33,7 +33,7 @@ type AppData = {
     clientSecret: string;
 }
 
-const IMGBB_API_KEY = "cebcb7546aca25ed5c92ab3ff6491b1c";
+const IMGBB_API_KEY = process.env.NEXT_PUBLIC_IMGBB_API_KEY;
 
 export default function DeveloperDashboardPage() {
   const [user, setUser] = useState<UserData | null>(null);
@@ -236,7 +236,7 @@ const AppSettingsView = ({ app, onAppUpdate, onBack }: { app: AppData, onAppUpda
         setIsUploading(true);
         let iconUrl = app.iconUrl;
 
-        if (appIconFile) {
+        if (appIconFile && IMGBB_API_KEY) {
             const formData = new FormData();
             formData.append("image", appIconFile);
             try {
@@ -321,12 +321,17 @@ const ApiView = ({ app, onBack }: { app: AppData, onBack: () => void }) => {
             toast({ variant: 'destructive', title: 'Redirect URI required', description: 'Please enter a valid redirect URI.' });
             return;
         }
-        const authUrl = new URL(`${window.location.origin}/oauth/authorize`);
-        authUrl.searchParams.set('client_id', app.clientId);
-        authUrl.searchParams.set('redirect_uri', redirectUri);
-        authUrl.searchParams.set('response_type', 'code');
-        authUrl.searchParams.set('scope', 'identify email');
-        setGeneratedLink(authUrl.toString());
+        try {
+            const authUrl = new URL(`${window.location.origin}/oauth/authorize`);
+            authUrl.searchParams.set('client_id', app.clientId);
+            authUrl.searchParams.set('redirect_uri', redirectUri);
+            authUrl.searchParams.set('response_type', 'code');
+            authUrl.searchParams.set('scope', 'identify email');
+            setGeneratedLink(authUrl.toString());
+        } catch(e) {
+            console.error(e)
+            toast({ variant: 'destructive', title: 'Invalid Redirect URI', description: 'Please enter a valid URL.' });
+        }
     }
 
     return (
